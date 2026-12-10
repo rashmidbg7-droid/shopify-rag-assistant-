@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 INDEX_DIR   = Path("data/np_index")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-base-en-v1.5")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 TOP_K       = int(os.getenv("TOP_K", 5))
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
@@ -21,7 +21,7 @@ class Retriever:
         from fastembed import TextEmbedding
 
         print(f"[Retriever] Loading embedding model: {EMBED_MODEL}")
-      self.model = TextEmbedding(EMBED_MODEL, threads=1, cache_dir="models_cache")
+        self.model = TextEmbedding(EMBED_MODEL, threads=1, cache_dir="models_cache")
 
         print(f"[Retriever] Loading numpy index from: {INDEX_DIR}")
         self.embeddings = np.load(str(INDEX_DIR / "embeddings.npy"))
