@@ -21,7 +21,7 @@ class Retriever:
         from fastembed import TextEmbedding
 
         print(f"[Retriever] Loading embedding model: {EMBED_MODEL}")
-        self.model = TextEmbedding(EMBED_MODEL)
+      self.model = TextEmbedding(EMBED_MODEL, threads=1, cache_dir="models_cache")
 
         print(f"[Retriever] Loading numpy index from: {INDEX_DIR}")
         self.embeddings = np.load(str(INDEX_DIR / "embeddings.npy"))
