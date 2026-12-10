@@ -5,7 +5,7 @@ export async function askQuestion(question) {
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch("/query", {
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ""}/query`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
@@ -29,7 +29,7 @@ export async function askQuestion(question) {
 
 export async function checkBackendHealth() {
   try {
-    const response = await fetch("/health", { method: "GET" });
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ""}/health`, { method: "GET" });
     return response.ok;
   } catch {
     return false;
