@@ -1,9 +1,5 @@
 """
-retriever.py  (v4 — pure numpy cosine search)
-───────────────────────────────────────────────
-Loads embeddings.npy and does brute-force cosine similarity search.
-For 147 chunks this is ~1ms per query — faster than any vector DB overhead.
-Zero C++ dependencies.
+retriever.py  (v5 — numpy cosine search + fastembed, no PyTorch)
 """
 
 import os
@@ -22,10 +18,10 @@ BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 class Retriever:
     def __init__(self):
-        from sentence_transformers import SentenceTransformer
+        from fastembed import TextEmbedding
 
         print(f"[Retriever] Loading embedding model: {EMBED_MODEL}")
-        self.model = SentenceTransformer(EMBED_MODEL)
+        self.model = TextEmbedding(EMBED_MODEL)
 
         print(f"[Retriever] Loading numpy index from: {INDEX_DIR}")
         self.embeddings = np.load(str(INDEX_DIR / "embeddings.npy"))
@@ -36,15 +32,16 @@ class Retriever:
         print(f"[Retriever] ✓ Ready — {len(self.metadata)} chunks loaded")
 
     def retrieve(self, query: str, top_k: int = TOP_K) -> list[dict]:
+        # Use the BGE prefix only for BGE models
+        text = BGE_QUERY_PREFIX + query if "bge" in EMBED_MODEL.lower() else query
+
         # Embed and normalize query
-        query_emb = self.model.encode(
-            [BGE_QUERY_PREFIX + query], normalize_embeddings=True
-        ).astype("float32")
+        query_emb = np.array(list(self.model.embed([text]))[0], dtype="float32")
+        query_emb = query_emb / np.linalg.norm(query_emb)
 
         # Cosine similarity = dot product on normalized vectors
-        scores = (self.embeddings @ query_emb.T).flatten()
+        scores = self.embeddings @ query_emb
 
-        # Get top-k indices sorted by score descending
         top_indices = np.argsort(scores)[::-1][:top_k]
 
         hits = []
@@ -66,20 +63,10 @@ class Retriever:
 
 if __name__ == "__main__":
     retriever = Retriever()
-
-    test_queries = [
+    for query in [
         "How do I set up shipping rates on Shopify?",
         "How can I process a refund for a customer order?",
-        "What payment gateways does Shopify support?",
-        "How do I add product variants like size and color?",
-        "How to set up abandoned cart email recovery?",
-    ]
-
-    for query in test_queries:
-        print(f"\n{'─'*60}")
-        print(f"Query: {query}")
-        hits = retriever.retrieve(query, top_k=3)
-        for h in hits:
+    ]:
+        print(f"\nQuery: {query}")
+        for h in retriever.retrieve(query, top_k=3):
             print(f"  [{h['rank']}] score={h['score']:.4f} | {h['title'][:60]}")
-            print(f"       section={h['section']}")
-            print(f"       preview: {h['text'][:120]}...")
