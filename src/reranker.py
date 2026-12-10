@@ -23,7 +23,7 @@ DEFAULT_TOP_K = int(os.getenv("RERANK_TOP_K", 5))
 class Reranker:
     def __init__(self):
         print(f"[Reranker] Loading model: {RERANK_MODEL}")
-        self.model = TextCrossEncoder(RERANK_MODEL)
+     self.model = TextEmbedding(EMBED_MODEL, threads=1)
         print("[Reranker] Model ready")
 
     def rerank(self, question: str, chunks: list[dict], top_k: int = DEFAULT_TOP_K) -> list[dict]:
