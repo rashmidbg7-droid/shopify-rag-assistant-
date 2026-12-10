@@ -1,3 +1,5 @@
+
+
 """
 build_index.py — rebuilds data/np_index with fastembed.
 Runs on Render during the build step, so the server uses a small model.
